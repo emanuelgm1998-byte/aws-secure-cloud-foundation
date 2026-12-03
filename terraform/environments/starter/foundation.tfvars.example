@@ -1,0 +1,18 @@
+foundation = {
+  account_id = "000000000000"
+  profile = "starter"
+  region = "us-east-1"
+  name = "customer"
+  cidr = "10.40.0.0/16"
+  zones = ["us-east-1a","us-east-1b"]
+  nat = "none"
+  s3_endpoint = false
+  trail = false
+  flow = false
+  kms = false
+  monitoring = false
+  guardduty = false
+  config = false
+  security_hub = false
+  # Set budget = { amount_usd = 100, emails = ["billing@example.invalid"] }
+}

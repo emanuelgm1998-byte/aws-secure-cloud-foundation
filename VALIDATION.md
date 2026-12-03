@@ -1,0 +1,62 @@
+# Engineering validation
+
+**Engineering candidate. Checkov gate failed. Live deployment was not tested.** The release remains conditional on security acceptance, the customer IAM and GitHub setup, and licensing approval.
+
+The [validation transcript](evidence/validation.txt) contains exact commands, integer exit codes and actual output. The final suite ran on Windows x64 on December 3, 2026, with Terraform 1.17.1 and AWS provider 6.28.0. AWS credential paths were redirected and instance metadata access was disabled. No AWS resources, OIDC sessions or deployment operations were used.
+
+## Passed
+
+| Validation | Recorded result |
+| --- | --- |
+| Terraform fmt | Exit 0. |
+| Terraform init with backend disabled | Exit 0 in both roots, using the locked provider. |
+| Terraform validate | Exit 0 in both roots. |
+| Terraform mock tests | Five passed across bootstrap and the shared profile root, zero failed. All runs were plan-only. |
+| TFLint | Exit 0. |
+| Trivy | Exit 0 at HIGH/CRITICAL threshold. |
+| Gitleaks | Exit 0. No leaks found in scanned worktree files. |
+| ShellCheck and Bash parsing | Exit 0. |
+| PSScriptAnalyzer | Exit 0 with no diagnostics. |
+| YAML lint and actionlint | Exit 0, including ShellCheck of embedded workflow scripts. |
+| OpenSSL CMS synthetic fixture | Both independent recipients recovered plaintext matching SHA-256. |
+| Plan guard unit tests | Five ran with exit 0. |
+| terraform-docs freshness | All nine generated references passed. |
+| Links, SVG and profiles | Exit 0. Relative file targets, SVG XML, embedded icon references and sampled profile feature flags were checked. |
+
+## Failed
+
+Checkov exited 1 with 103 passed, 14 failed and zero skipped. The remaining rules cover audit completeness, same-Region retention, optional CloudWatch/notification paths and workload-owned group attachments. The CI gate retains the failure. [Rule-by-rule dispositions](docs/SCAN-FINDINGS.md)
+
+## Not executed
+
+- AWS API plans, live AWS integration, GitHub OIDC, hosted GitHub environment approval and deployment scripts. These require authorized customer infrastructure. No apply or destroy ran.
+- Gitleaks history mode. The delivered directory has no Git history.
+- Failure drills, AWS service delivery, policy simulation for customer roles and workload verification. These belong to a future authorized engagement.
+
+## Architecture and reliability review
+
+Reviewed route tables, VPC tiers, egress defaults, state separation and recovery against all profiles. Route key assertions cover Starter and Enterprise. The lightweight account profile keeps NAT off, and Professional and Enterprise samples add explicit audit features. Use separate customer accounts for competing account-level service owners. The implementation leaves regional state and audit recovery to the owner.
+
+## Security and infrastructure review
+
+Reviewed S3 public access flags, versioning, TLS policy and scoped identities. Added selectable CMK enforcement for state writes and extended audit CMK support to the archive and Config delivery. Corrected two HCL policy composition type errors and placed mock tests under their Terraform roots. Corrected the bootstrap test assertion to compare profile names by value. Fixed TFLint requirement and interpolation warnings and PowerShell automatic-variable and information-stream warnings.
+
+Reviewed the saved-plan path from repository/environment-bound OIDC to protected deployment. The workflow stores CMS ciphertext for one day, checks the target and plaintext hash, and uses an independent deployment recipient key. The OpenSSL fixture tested the primitive locally. Customer environment approval protection, key provisioning and AWS grants must be verified before live use.
+
+## Commercial and documentation review
+
+Checked profile sample flags and backend keys against the published profile matrix, generated Terraform references and diagram labels. The repository includes an English README, Spanish onboarding, editable diagrams, cost model, security and operating runbooks, and a commercial brief. Publication, redistribution and a definitive license remain owner decisions.
+
+The modeled monthly subtotals for us-east-1 are **$0.03 Starter**, **$6.64 Professional** and **$13.44 Enterprise**, using stated low-usage assumptions. Quotes should be recalculated with customer volumes. [Cost sources and assumptions](COST-ESTIMATION.md)
+
+## Inventory and next authorized deployment
+
+- Terraform roots and provider locks under `terraform/bootstrap` and `terraform/environments`. Shared modules are networking, identity, encryption, logging, security, monitoring and budgets. All three profiles have separate backend and variable samples.
+- GitHub workflows, review templates, Bash/PowerShell validation/deployment/decommission entry points, Terraform mock and Python plan-guard tests, and credential-free scanner tooling.
+- Five editable diagrams, a product banner, decision and threat records, examples for six optional workload integrations, and customer documentation and evidence.
+
+Before enabling deployment, approve the scanner deviations or remediate the affected controls, confirm account-level ownership, provision restricted customer policies and artifact recipient keys, and verify GitHub branch and environment protections. Follow the [deployment runbook](docs/DEPLOYMENT.md) in an authorized session and judge first-run service delivery against the [operations runbook](docs/OPERATIONS.md).
+
+## Engineering assessment
+
+Self-assessment **82/100**. Architecture and reliability 22/25 for modular two-AZ design and regional recovery dependencies. Security 18/25 for scoped identities, encryption and documented Checkov failures. Automation 18/20 for offline checks, plan guards and a protected encrypted handoff with hosted execution pending. Verification 15/20 for executed static and mock checks with a failing policy gate and no live evidence. Documentation and commercial readiness 9/10, with owner licensing pending. This score is an engineering judgment and derives its validation claims from the recorded runs above.

@@ -1,0 +1,94 @@
+name: Terraform deploy
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Foundation profile
+        type: choice
+        required: true
+        options: [starter, professional, enterprise]
+permissions: {}
+concurrency:
+  group: foundation-deploy-${{ inputs.profile }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: ${{ github.ref == 'refs/heads/main' && github.event.repository.private }}
+    uses: ./.github/workflows/terraform-plan.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      profile: ${{ inputs.profile }}
+  apply:
+    needs: plan
+    if: ${{ github.ref == 'refs/heads/main' && github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    environment: deploy-${{ inputs.profile }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: 1.17.1
+          terraform_wrapper: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: reviewed-plan-${{ inputs.profile }}
+          path: terraform/environments
+      - name: Verify approved target
+        working-directory: terraform/environments
+        env:
+          STATE_BUCKET: ${{ vars.STATE_BUCKET }}
+          STATE_REGION: ${{ vars.STATE_REGION }}
+          STATE_KMS_KEY_ARN: ${{ vars.STATE_KMS_KEY_ARN }}
+          PROFILE: ${{ inputs.profile }}
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          FOUNDATION_REGION: ${{ vars.AWS_REGION }}
+          PLAN_SHA: ${{ needs.plan.outputs.plan_sha }}
+          PLAN_TARGET: ${{ needs.plan.outputs.target }}
+        run: |
+          set -euo pipefail
+          [[ "$PLAN_SHA" =~ ^[a-f0-9]{64}$ && "$PLAN_TARGET" == "$AWS_ACCOUNT_ID/$FOUNDATION_REGION/$STATE_BUCKET/$STATE_REGION/$PROFILE/$STATE_KMS_KEY_ARN" ]]
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          allowed-account-ids: ${{ vars.AWS_ACCOUNT_ID }}
+          role-session-name: foundation-${{ github.run_id }}-deploy
+          role-duration-seconds: 1800
+      - name: Apply the saved plan
+        working-directory: terraform/environments
+        env:
+          STATE_BUCKET: ${{ vars.STATE_BUCKET }}
+          STATE_REGION: ${{ vars.STATE_REGION }}
+          STATE_KMS_KEY_ARN: ${{ vars.STATE_KMS_KEY_ARN }}
+          PROFILE: ${{ inputs.profile }}
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          FOUNDATION_REGION: ${{ vars.AWS_REGION }}
+          PLAN_SHA: ${{ needs.plan.outputs.plan_sha }}
+          DEPLOY_CERTIFICATE: ${{ vars.PLAN_DEPLOY_CERT_PEM }}
+          DEPLOY_PRIVATE_KEY: ${{ secrets.PLAN_DEPLOY_KEY_PEM }}
+        run: |
+          set -euo pipefail
+          [[ "$STATE_BUCKET" =~ ^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$ && "$STATE_REGION" =~ ^[a-z]+-[a-z]+-[0-9]+$ ]]
+          umask 077
+          apply_log=$(mktemp)
+          trap 'rm -f -- "$apply_log" review.tfplan' EXIT
+          openssl cms -decrypt -binary -inform DER -in review.tfplan.cms -out review.tfplan \
+            -recip <(printf '%s\n' "$DEPLOY_CERTIFICATE") -inkey <(printf '%s\n' "$DEPLOY_PRIVATE_KEY")
+          unset DEPLOY_PRIVATE_KEY
+          printf '%s  review.tfplan\n' "$PLAN_SHA" | sha256sum --check
+          kms=()
+          if [[ -n "$STATE_KMS_KEY_ARN" ]]; then kms+=("-backend-config=kms_key_id=$STATE_KMS_KEY_ARN"); fi
+          terraform init -input=false -lockfile=readonly -backend-config="bucket=$STATE_BUCKET" -backend-config="region=$STATE_REGION" -backend-config="key=foundation/$PROFILE/terraform.tfstate" "${kms[@]}"
+          terraform show -json review.tfplan | python3 ../../scripts/check_plan.py "$PROFILE" "$AWS_ACCOUNT_ID" deploy "$FOUNDATION_REGION"
+          if ! terraform apply -input=false -lock-timeout=5m review.tfplan > "$apply_log" 2>&1; then
+            echo "::error::Apply failed. Inspect state and CloudTrail with authorized access before retrying."
+            exit 1
+          fi
+          echo "Reviewed plan applied." >> "$GITHUB_STEP_SUMMARY"

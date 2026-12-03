@@ -1,0 +1,642 @@
+AWS Secure Cloud Foundation 1.0.0 | Credential-free validation
+Local environment: Windows x64 | Review date: 2026-12-03
+Working directory: outputs/aws-secure-cloud-foundation
+Tool paths under work/tools refer to locally verified dependencies.
+AWS_* variables were cleared. AWS profile and credentials paths were redirected to nonexistent files.
+AWS_EC2_METADATA_DISABLED=true. Terraform tests explicitly use mock_provider aws and command=plan.
+
+## Terraform version
+$ terraform version
+Exit code: 0
+Terraform v1.17.1
+on windows_amd64
+
+## Terraform format
+$ terraform fmt -check -recursive terraform
+Exit code: 0
+(no output)
+
+## Terraform init bootstrap
+$ terraform -chdir=terraform/bootstrap init -backend=false -input=false -lockfile=readonly -no-color
+Environment overrides: {"TF_DATA_DIR": "C:\\Users\\Cloud\\Documents\\Codex\\2026-12-03\\files-pasted-by-the-user-master\\work\\tf-bootstrap"}
+Exit code: 0
+Initializing modules...
+
+Initializing provider plugins...
+- Reusing version 6.28.0 of hashicorp/aws from the dependency lock file
+- Using previously-installed hashicorp/aws v6.28.0
+
+Terraform has been successfully initialized!
+
+## Terraform validate bootstrap
+$ terraform -chdir=terraform/bootstrap validate -no-color
+Environment overrides: {"TF_DATA_DIR": "C:\\Users\\Cloud\\Documents\\Codex\\2026-12-03\\files-pasted-by-the-user-master\\work\\tf-bootstrap"}
+Exit code: 0
+Success! The configuration is valid.
+
+## Terraform mock test bootstrap
+$ terraform -chdir=terraform/bootstrap test -no-color
+Environment overrides: {"TF_DATA_DIR": "C:\\Users\\Cloud\\Documents\\Codex\\2026-12-03\\files-pasted-by-the-user-master\\work\\tf-bootstrap"}
+Exit code: 0
+tests\state.tftest.hcl... in progress
+  run "state_baseline"... pass
+tests\state.tftest.hcl... tearing down
+tests\state.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+
+## Terraform init environments
+$ terraform -chdir=terraform/environments init -backend=false -input=false -lockfile=readonly -no-color
+Environment overrides: {"TF_DATA_DIR": "C:\\Users\\Cloud\\Documents\\Codex\\2026-12-03\\files-pasted-by-the-user-master\\work\\tf-environments"}
+Exit code: 0
+Initializing modules...
+
+Initializing provider plugins...
+- Reusing version 6.28.0 of hashicorp/aws from the dependency lock file
+- Using previously-installed hashicorp/aws v6.28.0
+
+Terraform has been successfully initialized!
+
+## Terraform validate environments
+$ terraform -chdir=terraform/environments validate -no-color
+Environment overrides: {"TF_DATA_DIR": "C:\\Users\\Cloud\\Documents\\Codex\\2026-12-03\\files-pasted-by-the-user-master\\work\\tf-environments"}
+Exit code: 0
+Success! The configuration is valid.
+
+## Terraform mock test environments
+$ terraform -chdir=terraform/environments test -no-color
+Environment overrides: {"TF_DATA_DIR": "C:\\Users\\Cloud\\Documents\\Codex\\2026-12-03\\files-pasted-by-the-user-master\\work\\tf-environments"}
+Exit code: 0
+tests\profiles.tftest.hcl... in progress
+  run "starter_segmentation"... pass
+  run "enterprise_features_and_nat"... pass
+  run "professional_audit"... pass
+  run "monitoring_without_flow_is_rejected"... pass
+tests\profiles.tftest.hcl... tearing down
+tests\profiles.tftest.hcl... pass
+
+Success! 4 passed, 0 failed.
+
+## TFLint
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\tflint\tflint.exe --recursive --config C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\outputs\aws-secure-cloud-foundation\.tflint.hcl
+Exit code: 0
+(no output)
+
+## Checkov
+$ C:\Users\Cloud\AppData\Local\Programs\Python\Python310\python.exe -m checkov.main --directory terraform --framework terraform --compact --skip-download
+Exit code: 1
+
+       _               _
+   ___| |__   ___  ___| | _______   __
+  / __| '_ \ / _ \/ __| |/ / _ \ \ / /
+ | (__| | | |  __/ (__|   < (_) \ V /
+  \___|_| |_|\___|\___|_|\_\___/ \_/
+
+By Prisma Cloud | version: 3.4.14 
+
+terraform scan results:
+
+Passed checks: 103, Failed checks: 14, Skipped checks: 0
+
+Check: CKV_AWS_93: "Ensure S3 bucket policy does not lockout all but root user. (Prevent lockouts needing root account fixes)"
+	PASSED for resource: aws_s3_bucket.state
+	File: \bootstrap\main.tf:55-59
+Check: CKV_AWS_53: "Ensure S3 bucket has block public ACLS enabled"
+	PASSED for resource: aws_s3_bucket_public_access_block.state
+	File: \bootstrap\main.tf:60-66
+Check: CKV_AWS_54: "Ensure S3 bucket has block public policy enabled"
+	PASSED for resource: aws_s3_bucket_public_access_block.state
+	File: \bootstrap\main.tf:60-66
+Check: CKV_AWS_55: "Ensure S3 bucket has ignore public ACLs enabled"
+	PASSED for resource: aws_s3_bucket_public_access_block.state
+	File: \bootstrap\main.tf:60-66
+Check: CKV_AWS_56: "Ensure S3 bucket has 'restrict_public_buckets' enabled"
+	PASSED for resource: aws_s3_bucket_public_access_block.state
+	File: \bootstrap\main.tf:60-66
+Check: CKV_AWS_70: "Ensure S3 bucket does not allow an action with any Principal"
+	PASSED for resource: aws_s3_bucket_policy.state
+	File: \bootstrap\main.tf:84-103
+Check: CKV_AWS_93: "Ensure S3 bucket policy does not lockout all but root user. (Prevent lockouts needing root account fixes)"
+	PASSED for resource: aws_s3_bucket_policy.state
+	File: \bootstrap\main.tf:84-103
+Check: CKV_AWS_41: "Ensure no hard coded AWS access key and secret key exists in provider"
+	PASSED for resource: aws.default
+	File: \bootstrap\main.tf:47-53
+Check: CKV_AWS_41: "Ensure no hard coded AWS access key and secret key exists in provider"
+	PASSED for resource: aws.default
+	File: \environments\main.tf:51-61
+Check: CKV_AWS_227: "Ensure KMS key is enabled"
+	PASSED for resource: module.encryption.aws_kms_key.logs
+	File: \modules\encryption\main.tf:12-60
+	Calling File: \environments\main.tf:79-92
+Check: CKV_AWS_33: "Ensure KMS key policy does not contain wildcard (*) principal"
+	PASSED for resource: module.encryption.aws_kms_key.logs
+	File: \modules\encryption\main.tf:12-60
+	Calling File: \environments\main.tf:79-92
+Check: CKV_AWS_7: "Ensure rotation for customer created CMKs is enabled"
+	PASSED for resource: module.encryption.aws_kms_key.logs
+	File: \modules\encryption\main.tf:12-60
+	Calling File: \environments\main.tf:79-92
+Check: CKV_AWS_393: "Ensure AWS GitHub Actions OIDC authorization policies only allow safe claims and claim order on IAM role"
+	PASSED for resource: module.identity.aws_iam_role.ci["deploy"]
+	File: \modules\identity\main.tf:15-31
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_274: "Disallow IAM roles, users, and groups from using the AWS AdministratorAccess policy"
+	PASSED for resource: module.identity.aws_iam_role.ci["deploy"]
+	File: \modules\identity\main.tf:15-31
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_61: "Ensure AWS IAM policy does not allow assume role permission across all services"
+	PASSED for resource: module.identity.aws_iam_role.ci["deploy"]
+	File: \modules\identity\main.tf:15-31
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_60: "Ensure IAM role allows only specific services or principals to assume it"
+	PASSED for resource: module.identity.aws_iam_role.ci["deploy"]
+	File: \modules\identity\main.tf:15-31
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_62: "Ensure IAM policies that allow full "*-*" administrative privileges are not created"
+	PASSED for resource: module.identity.aws_iam_role_policy.state["deploy"]
+	File: \modules\identity\main.tf:32-61
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_63: "Ensure no IAM policies documents allow "*" as a statement's actions"
+	PASSED for resource: module.identity.aws_iam_role_policy.state["deploy"]
+	File: \modules\identity\main.tf:32-61
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_274: "Disallow IAM roles, users, and groups from using the AWS AdministratorAccess policy"
+	PASSED for resource: module.identity.aws_iam_role_policy_attachment.workload["deploy"]
+	File: \modules\identity\main.tf:62-66
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_393: "Ensure AWS GitHub Actions OIDC authorization policies only allow safe claims and claim order on IAM role"
+	PASSED for resource: module.identity.aws_iam_role.ci["plan"]
+	File: \modules\identity\main.tf:15-31
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_274: "Disallow IAM roles, users, and groups from using the AWS AdministratorAccess policy"
+	PASSED for resource: module.identity.aws_iam_role.ci["plan"]
+	File: \modules\identity\main.tf:15-31
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_61: "Ensure AWS IAM policy does not allow assume role permission across all services"
+	PASSED for resource: module.identity.aws_iam_role.ci["plan"]
+	File: \modules\identity\main.tf:15-31
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_60: "Ensure IAM role allows only specific services or principals to assume it"
+	PASSED for resource: module.identity.aws_iam_role.ci["plan"]
+	File: \modules\identity\main.tf:15-31
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_62: "Ensure IAM policies that allow full "*-*" administrative privileges are not created"
+	PASSED for resource: module.identity.aws_iam_role_policy.state["plan"]
+	File: \modules\identity\main.tf:32-61
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_63: "Ensure no IAM policies documents allow "*" as a statement's actions"
+	PASSED for resource: module.identity.aws_iam_role_policy.state["plan"]
+	File: \modules\identity\main.tf:32-61
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_274: "Disallow IAM roles, users, and groups from using the AWS AdministratorAccess policy"
+	PASSED for resource: module.identity.aws_iam_role_policy_attachment.workload["plan"]
+	File: \modules\identity\main.tf:62-66
+	Calling File: \bootstrap\main.tf:109-123
+Check: CKV_AWS_93: "Ensure S3 bucket policy does not lockout all but root user. (Prevent lockouts needing root account fixes)"
+	PASSED for resource: module.logging.aws_s3_bucket.audit
+	File: \modules\logging\main.tf:24-28
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_53: "Ensure S3 bucket has block public ACLS enabled"
+	PASSED for resource: module.logging.aws_s3_bucket_public_access_block.audit
+	File: \modules\logging\main.tf:34-41
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_54: "Ensure S3 bucket has block public policy enabled"
+	PASSED for resource: module.logging.aws_s3_bucket_public_access_block.audit
+	File: \modules\logging\main.tf:34-41
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_55: "Ensure S3 bucket has ignore public ACLs enabled"
+	PASSED for resource: module.logging.aws_s3_bucket_public_access_block.audit
+	File: \modules\logging\main.tf:34-41
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_56: "Ensure S3 bucket has 'restrict_public_buckets' enabled"
+	PASSED for resource: module.logging.aws_s3_bucket_public_access_block.audit
+	File: \modules\logging\main.tf:34-41
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_300: "Ensure S3 lifecycle configuration sets period for aborting failed uploads"
+	PASSED for resource: module.logging.aws_s3_bucket_lifecycle_configuration.audit
+	File: \modules\logging\main.tf:57-69
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_93: "Ensure S3 bucket policy does not lockout all but root user. (Prevent lockouts needing root account fixes)"
+	PASSED for resource: module.logging.aws_s3_bucket_policy.audit
+	File: \modules\logging\main.tf:70-113
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_251: "Ensure CloudTrail logging is enabled"
+	PASSED for resource: module.logging.aws_cloudtrail.this
+	File: \modules\logging\main.tf:114-125
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_35: "Ensure CloudTrail logs are encrypted at rest using KMS CMKs"
+	PASSED for resource: module.logging.aws_cloudtrail.this
+	File: \modules\logging\main.tf:114-125
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_36: "Ensure CloudTrail log file validation is enabled"
+	PASSED for resource: module.logging.aws_cloudtrail.this
+	File: \modules\logging\main.tf:114-125
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_67: "Ensure CloudTrail is enabled in all Regions"
+	PASSED for resource: module.logging.aws_cloudtrail.this
+	File: \modules\logging\main.tf:114-125
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_158: "Ensure that CloudWatch Log Group is encrypted by KMS"
+	PASSED for resource: module.logging.aws_cloudwatch_log_group.flow
+	File: \modules\logging\main.tf:126-131
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_66: "Ensure that CloudWatch Log Group specifies retention days"
+	PASSED for resource: module.logging.aws_cloudwatch_log_group.flow
+	File: \modules\logging\main.tf:126-131
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_393: "Ensure AWS GitHub Actions OIDC authorization policies only allow safe claims and claim order on IAM role"
+	PASSED for resource: module.logging.aws_iam_role.flow
+	File: \modules\logging\main.tf:132-147
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_274: "Disallow IAM roles, users, and groups from using the AWS AdministratorAccess policy"
+	PASSED for resource: module.logging.aws_iam_role.flow
+	File: \modules\logging\main.tf:132-147
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_61: "Ensure AWS IAM policy does not allow assume role permission across all services"
+	PASSED for resource: module.logging.aws_iam_role.flow
+	File: \modules\logging\main.tf:132-147
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_60: "Ensure IAM role allows only specific services or principals to assume it"
+	PASSED for resource: module.logging.aws_iam_role.flow
+	File: \modules\logging\main.tf:132-147
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_62: "Ensure IAM policies that allow full "*-*" administrative privileges are not created"
+	PASSED for resource: module.logging.aws_iam_role_policy.flow
+	File: \modules\logging\main.tf:148-164
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_287: "Ensure IAM policies does not allow credentials exposure"
+	PASSED for resource: module.logging.aws_iam_role_policy.flow
+	File: \modules\logging\main.tf:148-164
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_288: "Ensure IAM policies does not allow data exfiltration"
+	PASSED for resource: module.logging.aws_iam_role_policy.flow
+	File: \modules\logging\main.tf:148-164
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_289: "Ensure IAM policies does not allow permissions management / resource exposure without constraints"
+	PASSED for resource: module.logging.aws_iam_role_policy.flow
+	File: \modules\logging\main.tf:148-164
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_286: "Ensure IAM policies does not allow privilege escalation"
+	PASSED for resource: module.logging.aws_iam_role_policy.flow
+	File: \modules\logging\main.tf:148-164
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_63: "Ensure no IAM policies documents allow "*" as a statement's actions"
+	PASSED for resource: module.logging.aws_iam_role_policy.flow
+	File: \modules\logging\main.tf:148-164
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_355: "Ensure no IAM policies documents allow "*" as a statement's resource for restrictable actions"
+	PASSED for resource: module.logging.aws_iam_role_policy.flow
+	File: \modules\logging\main.tf:148-164
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_290: "Ensure IAM policies does not allow write access without constraints"
+	PASSED for resource: module.logging.aws_iam_role_policy.flow
+	File: \modules\logging\main.tf:148-164
+	Calling File: \environments\main.tf:93-110
+Check: CKV_AWS_319: "Ensure that CloudWatch alarm actions are enabled"
+	PASSED for resource: module.monitoring.aws_cloudwatch_metric_alarm.rejected
+	File: \modules\monitoring\main.tf:18-31
+	Calling File: \environments\main.tf:124-131
+Check: CKV_AWS_130: "Ensure VPC subnets do not assign public IP by default"
+	PASSED for resource: module.networking.aws_subnet.tier
+	File: \modules\networking\main.tf:46-59
+	Calling File: \environments\main.tf:70-78
+Check: CKV_AWS_23: "Ensure every security group and rule has a description"
+	PASSED for resource: module.networking.aws_security_group.tier["data"]
+	File: \modules\networking\main.tf:102-108
+	Calling File: \environments\main.tf:70-78
+Check: CKV_AWS_382: "Ensure no security groups allow egress from 0.0.0.0:0 to port -1"
+	PASSED for resource: module.networking.aws_security_group.tier["data"]
+	File: \modules\networking\main.tf:102-108
+	Calling File: \environments\main.tf:70-78
+Check: CKV_AWS_24: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22"
+	PASSED for resource: module.networking.aws_security_group.tier["data"]
+	File: \modules\networking\main.tf:102-108
+	Calling File: \environments\main.tf:70-78
+Check: CKV_AWS_25: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 3389"
+	PASSED for resource: module.networking.aws_security_group.tier["data"]
+	File: \modules\networking\main.tf:102-108
+	Calling File: \environments\main.tf:70-78
+Check: CKV_AWS_260: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80"
+	PASSED for resource: module.networking.aws_security_group.tier["data"]
+	File: \modules\networking\main.tf:102-108
+	Calling File: \environments\main.tf:70-78
+Check: CKV_AWS_277: "Ensure no security groups allow ingress from 0.0.0.0:0 to port -1"
+	PASSED for resource: module.networking.aws_security_group.tier["data"]
+	File: \modules\networking\main.tf:102-108
+	Calling File: \environments\main.tf:70-78
+Check: CKV_AWS_23: "Ensure every security group and rule has a description"
+	PASSED for resource: module.networking.aws_security_group.tier["app"]
+	File: \modules\networking\main.tf:102-108
+	Calling File: \environments\main.tf:70-78
+Check: CKV_AWS_382: "Ensure no security groups allow egress from 0.0.0.0:0 to port -1"
+	PASSED for resource: module.networking.aws_security_group.tier["app"]
+	File: \modules\networking\main.tf:102-108
+	Calling File: \environments\main.tf:70-78
+Check: CKV_AWS_24: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22"
+	PASSED for resource: module.networking.aws_security_group.tier["app"]
+	File: \modules\networking\main.tf:102-108
+	Calling File: \environments\main.tf:70-78
+Check: CKV_AWS_25: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 3389"
+	PASSED for resource: module.networking.aws_security_group.tier["app"]
+	File: \modules\networking\main.tf:102-108
+	Calling File: \environments\main.tf:70-78
+Check: CKV_AWS_260: "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80"
+	PASSED for resource: module.networking.aws_security_group.tier["app"]
+	File: \modules\networking\main.tf:102-108
+	Calling File: \environments\main.tf:70-78
+Check: CKV_AWS_277: "Ensure no security groups allow ingress from 0.0.0.0:0 to port -1"
+	PASSED for resource: module.networking.aws_security_group.tier["app"]
+	File: \modules\networking\main.tf:102-108
+	Calling File: \environments\main.tf:70-78
+Check: CKV_AWS_238: "Ensure that GuardDuty detector is enabled"
+	PASSED for resource: module.security.aws_guardduty_detector.this
+	File: \modules\security\main.tf:11-15
+	Calling File: \environments\main.tf:111-123
+Check: CKV_AWS_393: "Ensure AWS GitHub Actions OIDC authorization policies only allow safe claims and claim order on IAM role"
+	PASSED for resource: module.security.aws_iam_role.config
+	File: \modules\security\main.tf:21-34
+	Calling File: \environments\main.tf:111-123
+Check: CKV_AWS_274: "Disallow IAM roles, users, and groups from using the AWS AdministratorAccess policy"
+	PASSED for resource: module.security.aws_iam_role.config
+	File: \modules\security\main.tf:21-34
+	Calling File: \environments\main.tf:111-123
+Check: CKV_AWS_61: "Ensure AWS IAM policy does not allow assume role permission across all services"
+	PASSED for resource: module.security.aws_iam_role.config
+	File: \modules\security\main.tf:21-34
+	Calling File: \environments\main.tf:111-123
+Check: CKV_AWS_60: "Ensure IAM role allows only specific services or principals to assume it"
+	PASSED for resource: module.security.aws_iam_role.config
+	File: \modules\security\main.tf:21-34
+	Calling File: \environments\main.tf:111-123
+Check: CKV_AWS_274: "Disallow IAM roles, users, and groups from using the AWS AdministratorAccess policy"
+	PASSED for resource: module.security.aws_iam_role_policy_attachment.config
+	File: \modules\security\main.tf:35-39
+	Calling File: \environments\main.tf:111-123
+Check: CKV2_AWS_35: "AWS NAT Gateways should be utilized for the default route"
+	PASSED for resource: module.networking.aws_route_table.tier
+	File: \modules\networking\main.tf:60-64
+Check: CKV2_AWS_35: "AWS NAT Gateways should be utilized for the default route"
+	PASSED for resource: module.networking.aws_route.internet["public-0"]
+	File: \modules\networking\main.tf:70-75
+Check: CKV2_AWS_35: "AWS NAT Gateways should be utilized for the default route"
+	PASSED for resource: module.networking.aws_route.app["app-1"]
+	File: \modules\networking\main.tf:88-93
+Check: CKV2_AWS_35: "AWS NAT Gateways should be utilized for the default route"
+	PASSED for resource: module.networking.aws_route.internet["public-1"]
+	File: \modules\networking\main.tf:70-75
+Check: CKV2_AWS_35: "AWS NAT Gateways should be utilized for the default route"
+	PASSED for resource: module.networking.aws_route.app["app-0"]
+	File: \modules\networking\main.tf:88-93
+Check: CKV2_AWS_45: "Ensure AWS Config recorder is enabled to record all supported resources"
+	PASSED for resource: module.security.aws_config_configuration_recorder_status.this
+	File: \modules\security\main.tf:59-64
+Check: CKV2_AWS_56: "Ensure AWS Managed IAMFullAccess IAM policy is not used."
+	PASSED for resource: module.identity.aws_iam_role_policy_attachment.workload["deploy"]
+	File: \modules\identity\main.tf:62-66
+Check: CKV2_AWS_56: "Ensure AWS Managed IAMFullAccess IAM policy is not used."
+	PASSED for resource: module.identity.aws_iam_role_policy_attachment.workload["plan"]
+	File: \modules\identity\main.tf:62-66
+Check: CKV2_AWS_65: "Ensure access control lists for S3 buckets are disabled"
+	PASSED for resource: aws_s3_bucket_ownership_controls.state
+	File: \bootstrap\main.tf:67-70
+Check: CKV2_AWS_65: "Ensure access control lists for S3 buckets are disabled"
+	PASSED for resource: module.logging.aws_s3_bucket_ownership_controls.audit
+	File: \modules\logging\main.tf:29-33
+Check: CKV2_AWS_19: "Ensure that all EIP addresses allocated to a VPC are attached to EC2 instances"
+	PASSED for resource: module.networking.aws_eip.nat
+	File: \modules\networking\main.tf:76-80
+Check: CKV2_AWS_64: "Ensure KMS key Policy is defined"
+	PASSED for resource: module.encryption.aws_kms_key.logs
+	File: \modules\encryption\main.tf:12-60
+Check: CKV_AWS_20: "S3 Bucket has an ACL defined which allows public READ access."
+	PASSED for resource: aws_s3_bucket.state
+	File: \bootstrap\main.tf:55-59
+Check: CKV_AWS_20: "S3 Bucket has an ACL defined which allows public READ access."
+	PASSED for resource: module.logging.aws_s3_bucket.audit
+	File: \modules\logging\main.tf:24-28
+Check: CKV2_AWS_44: "Ensure AWS route table with VPC peering does not contain routes overly permissive to all traffic"
+	PASSED for resource: module.networking.aws_route_table.tier
+	File: \modules\networking\main.tf:60-64
+Check: CKV2_AWS_44: "Ensure AWS route table with VPC peering does not contain routes overly permissive to all traffic"
+	PASSED for resource: module.networking.aws_route.internet["public-0"]
+	File: \modules\networking\main.tf:70-75
+Check: CKV2_AWS_44: "Ensure AWS route table with VPC peering does not contain routes overly permissive to all traffic"
+	PASSED for resource: module.networking.aws_route.app["app-1"]
+	File: \modules\networking\main.tf:88-93
+Check: CKV2_AWS_44: "Ensure AWS route table with VPC peering does not contain routes overly permissive to all traffic"
+	PASSED for resource: module.networking.aws_route.internet["public-1"]
+	File: \modules\networking\main.tf:70-75
+Check: CKV2_AWS_44: "Ensure AWS route table with VPC peering does not contain routes overly permissive to all traffic"
+	PASSED for resource: module.networking.aws_route.app["app-0"]
+	File: \modules\networking\main.tf:88-93
+Check: CKV2_AWS_61: "Ensure that an S3 bucket has a lifecycle configuration"
+	PASSED for resource: module.logging.aws_s3_bucket.audit
+	File: \modules\logging\main.tf:24-28
+Check: CKV_AWS_21: "Ensure all data stored in the S3 bucket have versioning enabled"
+	PASSED for resource: aws_s3_bucket.state
+	File: \bootstrap\main.tf:55-59
+Check: CKV_AWS_21: "Ensure all data stored in the S3 bucket have versioning enabled"
+	PASSED for resource: module.logging.aws_s3_bucket.audit
+	File: \modules\logging\main.tf:24-28
+Check: CKV_AWS_57: "S3 Bucket has an ACL defined which allows public WRITE access."
+	PASSED for resource: aws_s3_bucket.state
+	File: \bootstrap\main.tf:55-59
+Check: CKV_AWS_57: "S3 Bucket has an ACL defined which allows public WRITE access."
+	PASSED for resource: module.logging.aws_s3_bucket.audit
+	File: \modules\logging\main.tf:24-28
+Check: CKV2_AWS_6: "Ensure that S3 bucket has a Public Access block"
+	PASSED for resource: aws_s3_bucket.state
+	File: \bootstrap\main.tf:55-59
+Check: CKV2_AWS_6: "Ensure that S3 bucket has a Public Access block"
+	PASSED for resource: module.logging.aws_s3_bucket.audit
+	File: \modules\logging\main.tf:24-28
+Check: CKV_AWS_19: "Ensure all data stored in the S3 bucket is securely encrypted at rest"
+	PASSED for resource: aws_s3_bucket.state
+	File: \bootstrap\main.tf:55-59
+Check: CKV_AWS_19: "Ensure all data stored in the S3 bucket is securely encrypted at rest"
+	PASSED for resource: module.logging.aws_s3_bucket.audit
+	File: \modules\logging\main.tf:24-28
+Check: CKV_AWS_145: "Ensure that S3 buckets are encrypted with KMS by default"
+	PASSED for resource: aws_s3_bucket.state
+	File: \bootstrap\main.tf:55-59
+Check: CKV_AWS_145: "Ensure that S3 buckets are encrypted with KMS by default"
+	PASSED for resource: module.logging.aws_s3_bucket.audit
+	File: \modules\logging\main.tf:24-28
+Check: CKV2_AWS_40: "Ensure AWS IAM policy does not allow full IAM privileges"
+	PASSED for resource: module.logging.aws_iam_role_policy.flow
+	File: \modules\logging\main.tf:148-164
+Check: CKV2_AWS_12: "Ensure the default security group of every VPC restricts all traffic"
+	PASSED for resource: module.networking.aws_vpc.this
+	File: \modules\networking\main.tf:32-37
+Check: CKV_AWS_252: "Ensure CloudTrail defines an SNS Topic"
+	FAILED for resource: module.logging.aws_cloudtrail.this
+	File: \modules\logging\main.tf:114-125
+	Calling File: \environments\main.tf:93-110
+Check: CKV2_AWS_48: "Ensure AWS Config must record all possible resources"
+	FAILED for resource: module.security.aws_config_configuration_recorder.this
+	File: \modules\security\main.tf:40-50
+Check: CKV2_AWS_10: "Ensure CloudTrail trails are integrated with CloudWatch Logs"
+	FAILED for resource: module.logging.aws_cloudtrail.this
+	File: \modules\logging\main.tf:114-125
+Check: CKV2_AWS_62: "Ensure S3 buckets should have event notifications enabled"
+	FAILED for resource: aws_s3_bucket.state
+	File: \bootstrap\main.tf:55-59
+Check: CKV2_AWS_62: "Ensure S3 buckets should have event notifications enabled"
+	FAILED for resource: module.logging.aws_s3_bucket.audit
+	File: \modules\logging\main.tf:24-28
+Check: CKV2_AWS_3: "Ensure GuardDuty is enabled to specific org/region"
+	FAILED for resource: module.security.aws_guardduty_detector.this
+	File: \modules\security\main.tf:11-15
+Check: CKV_AWS_144: "Ensure that S3 bucket has cross-region replication enabled"
+	FAILED for resource: aws_s3_bucket.state
+	File: \bootstrap\main.tf:55-59
+Check: CKV_AWS_144: "Ensure that S3 bucket has cross-region replication enabled"
+	FAILED for resource: module.logging.aws_s3_bucket.audit
+	File: \modules\logging\main.tf:24-28
+Check: CKV2_AWS_5: "Ensure that Security Groups are attached to another resource"
+	FAILED for resource: module.networking.aws_security_group.tier["data"]
+	File: \modules\networking\main.tf:102-108
+Check: CKV2_AWS_5: "Ensure that Security Groups are attached to another resource"
+	FAILED for resource: module.networking.aws_security_group.tier["app"]
+	File: \modules\networking\main.tf:102-108
+Check: CKV2_AWS_11: "Ensure VPC flow logging is enabled in all VPCs"
+	FAILED for resource: module.networking.aws_vpc.this
+	File: \modules\networking\main.tf:32-37
+Check: CKV_AWS_18: "Ensure the S3 bucket has access logging enabled"
+	FAILED for resource: aws_s3_bucket.state
+	File: \bootstrap\main.tf:55-59
+Check: CKV_AWS_18: "Ensure the S3 bucket has access logging enabled"
+	FAILED for resource: module.logging.aws_s3_bucket.audit
+	File: \modules\logging\main.tf:24-28
+Check: CKV2_AWS_61: "Ensure that an S3 bucket has a lifecycle configuration"
+	FAILED for resource: aws_s3_bucket.state
+	File: \bootstrap\main.tf:55-59
+
+## Trivy high and critical
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\trivy\trivy.exe config --cache-dir C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\trivy\cache --severity HIGH,CRITICAL --exit-code 1 terraform
+Exit code: 0
+2026-12-03T07:41:42-03:00	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-12-03T07:41:42-03:00	INFO	[checks-client] Using existing checks from cache	path="C:\\Users\\Cloud\\Documents\\Codex\\2026-12-03\\files-pasted-by-the-user-master\\work\\tools\\trivy\\cache\\policy\\content"
+2026-12-03T07:41:43-03:00	INFO	[terraform scanner] Scanning root module	file_path="bootstrap"
+2026-12-03T07:41:43-03:00	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="account_id, bucket_name, region"
+2026-12-03T07:41:43-03:00	INFO	[terraform scanner] Scanning root module	file_path="environments"
+2026-12-03T07:41:43-03:00	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="foundation"
+2026-12-03T07:41:43-03:00	INFO	Detected config files	num=4
+
+Report Summary
+
+┌─────────────────────────┬───────────┬───────────────────┐
+│         Target          │   Type    │ Misconfigurations │
+├─────────────────────────┼───────────┼───────────────────┤
+│ bootstrap               │ terraform │         0         │
+├─────────────────────────┼───────────┼───────────────────┤
+│ bootstrap/main.tf       │ terraform │         0         │
+├─────────────────────────┼───────────┼───────────────────┤
+│ environments            │ terraform │         0         │
+├─────────────────────────┼───────────┼───────────────────┤
+│ modules/logging/main.tf │ terraform │         0         │
+└─────────────────────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+## Gitleaks worktree
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\gitleaks\current\gitleaks.exe dir --no-banner --redact --exit-code 1 .
+Exit code: 0
+7:41AM INF scanned ~182325 bytes (182.32 KB) in 68ms
+7:41AM INF no leaks found
+
+## ShellCheck
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\shellcheck\shellcheck.exe scripts/change.sh scripts/deploy.sh scripts/destroy.sh scripts/security-tools.sh scripts/validate.sh
+Exit code: 0
+(no output)
+
+## Bash syntax
+$ "C:/Program Files/Git/bin/bash.exe" -c "for script in scripts/*.sh; do bash -n \"$script\" || exit; done"
+Exit code: 0
+(no output)
+
+## PSScriptAnalyzer
+$ pwsh -NoProfile -Command "$ErrorActionPreference='Stop'; Import-Module '../../work/tools/pssa/PSScriptAnalyzer.psd1'; $result = @(Invoke-ScriptAnalyzer -Path scripts -Recurse); $result | Format-Table -AutoSize; if ($result.Count -ne 0) { exit 1 }; Write-Output 'No PSScriptAnalyzer diagnostics'; exit 0"
+Exit code: 0
+No PSScriptAnalyzer diagnostics
+
+## YAML lint
+$ C:\Users\Cloud\AppData\Local\Programs\Python\Python310\python.exe -m yamllint -c .yamllint.yml .github/workflows
+Exit code: 0
+(no output)
+
+## GitHub workflow lint and embedded ShellCheck
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\actionlint\actionlint.exe -shellcheck=C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\shellcheck\shellcheck.exe .github/workflows/security-scan.yml .github/workflows/terraform-ci.yml .github/workflows/terraform-deploy.yml .github/workflows/terraform-plan.yml
+Exit code: 0
+(no output)
+
+## OpenSSL CMS synthetic fixture
+$ C:\Users\Cloud\AppData\Local\Programs\Python\Python310\python.exe C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\test_cms.py
+Exit code: 0
+Synthetic CMS plaintext matched SHA-256 for both independent recipients.
+
+## Plan guard unit tests
+$ C:\Users\Cloud\AppData\Local\Programs\Python\Python310\python.exe -B -m unittest discover -s tests/unit
+Exit code: 0
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.386s
+
+OK
+
+## Generated reference terraform/bootstrap
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\tfdocs\terraform-docs.exe markdown table --output-file REFERENCE.md --output-mode replace --output-check terraform/bootstrap
+Exit code: 0
+terraform\bootstrap\REFERENCE.md is up to date
+
+## Generated reference terraform/environments
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\tfdocs\terraform-docs.exe markdown table --output-file REFERENCE.md --output-mode replace --output-check terraform/environments
+Exit code: 0
+terraform\environments\REFERENCE.md is up to date
+
+## Generated reference terraform/modules/budgets
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\tfdocs\terraform-docs.exe markdown table --output-file REFERENCE.md --output-mode replace --output-check terraform/modules/budgets
+Exit code: 0
+terraform\modules\budgets\REFERENCE.md is up to date
+
+## Generated reference terraform/modules/encryption
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\tfdocs\terraform-docs.exe markdown table --output-file REFERENCE.md --output-mode replace --output-check terraform/modules/encryption
+Exit code: 0
+terraform\modules\encryption\REFERENCE.md is up to date
+
+## Generated reference terraform/modules/identity
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\tfdocs\terraform-docs.exe markdown table --output-file REFERENCE.md --output-mode replace --output-check terraform/modules/identity
+Exit code: 0
+terraform\modules\identity\REFERENCE.md is up to date
+
+## Generated reference terraform/modules/logging
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\tfdocs\terraform-docs.exe markdown table --output-file REFERENCE.md --output-mode replace --output-check terraform/modules/logging
+Exit code: 0
+terraform\modules\logging\REFERENCE.md is up to date
+
+## Generated reference terraform/modules/monitoring
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\tfdocs\terraform-docs.exe markdown table --output-file REFERENCE.md --output-mode replace --output-check terraform/modules/monitoring
+Exit code: 0
+terraform\modules\monitoring\REFERENCE.md is up to date
+
+## Generated reference terraform/modules/networking
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\tfdocs\terraform-docs.exe markdown table --output-file REFERENCE.md --output-mode replace --output-check terraform/modules/networking
+Exit code: 0
+terraform\modules\networking\REFERENCE.md is up to date
+
+## Generated reference terraform/modules/security
+$ C:\Users\Cloud\Documents\Codex\2026-12-03\files-pasted-by-the-user-master\work\tools\tfdocs\terraform-docs.exe markdown table --output-file REFERENCE.md --output-mode replace --output-check terraform/modules/security
+Exit code: 0
+terraform\modules\security\REFERENCE.md is up to date
+
+## Local link targets, SVG syntax and profile consistency
+$ C:\Users\Cloud\AppData\Local\Programs\Python\Python310\python.exe scripts/check_repo.py
+Exit code: 0
+Markdown targets, SVG syntax and profile sample conventions passed.
+
+## Not executed
+Terraform apply / destroy and operator deploy / destroy scripts: excluded by request.
+Live AWS and hosted GitHub integration, including IAM authorization, delivery and environment approval: no AWS or GitHub deployment authorized.
+Gitleaks Git history: no Git history exists in the delivered directory; worktree coverage was executed.

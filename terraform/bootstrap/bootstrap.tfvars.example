@@ -1,0 +1,11 @@
+region = "us-east-1"
+account_id = "000000000000"
+bucket_name = "replace-with-unique-state-bucket"
+# state_kms_key_arn = "arn:aws:kms:us-east-1:000000000000:key/00000000-0000-0000-0000-000000000000"
+# github = {
+#   starter = {
+#     repository = "OWNER/REPOSITORY"
+#     plan_policy_arn = "arn:aws:iam::000000000000:policy/FoundationPlan"
+#     deploy_policy_arn = "arn:aws:iam::000000000000:policy/FoundationDeploy"
+#   }
+# }

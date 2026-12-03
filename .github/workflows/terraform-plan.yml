@@ -1,0 +1,97 @@
+name: Terraform plan
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Foundation profile
+        type: choice
+        required: true
+        options: [starter, professional, enterprise]
+  workflow_call:
+    inputs:
+      profile:
+        type: string
+        required: true
+    outputs:
+      plan_sha:
+        value: ${{ jobs.plan.outputs.plan_sha }}
+      target:
+        value: ${{ jobs.plan.outputs.target }}
+permissions: {}
+jobs:
+  plan:
+    if: ${{ github.ref == 'refs/heads/main' && github.event.repository.private && contains(fromJSON('["starter","professional","enterprise"]'), inputs.profile) }}
+    runs-on: ubuntu-24.04
+    environment: plan-${{ inputs.profile }}
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      plan_sha: ${{ steps.plan.outputs.plan_sha }}
+      target: ${{ steps.plan.outputs.target }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        with:
+          terraform_version: 1.17.1
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive terraform
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          allowed-account-ids: ${{ vars.AWS_ACCOUNT_ID }}
+          role-session-name: foundation-${{ github.run_id }}-plan
+          role-duration-seconds: 1800
+      - name: Plan and validate target
+        id: plan
+        working-directory: terraform/environments
+        env:
+          STATE_BUCKET: ${{ vars.STATE_BUCKET }}
+          STATE_REGION: ${{ vars.STATE_REGION }}
+          STATE_KMS_KEY_ARN: ${{ vars.STATE_KMS_KEY_ARN }}
+          PROFILE: ${{ inputs.profile }}
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          FOUNDATION_REGION: ${{ vars.AWS_REGION }}
+          FOUNDATION_TFVARS: ${{ secrets.FOUNDATION_TFVARS }}
+          REVIEW_CERTIFICATE: ${{ vars.PLAN_REVIEW_CERT_PEM }}
+          DEPLOY_CERTIFICATE: ${{ vars.PLAN_DEPLOY_CERT_PEM }}
+        run: |
+          set -euo pipefail
+          [[ "$STATE_BUCKET" =~ ^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$ && "$STATE_REGION" =~ ^[a-z]+-[a-z]+-[0-9]+$ ]]
+          kms=()
+          if [[ -n "$STATE_KMS_KEY_ARN" ]]; then kms+=("-backend-config=kms_key_id=$STATE_KMS_KEY_ARN"); fi
+          terraform init -input=false -lockfile=readonly -backend-config="bucket=$STATE_BUCKET" -backend-config="region=$STATE_REGION" -backend-config="key=foundation/$PROFILE/terraform.tfstate" "${kms[@]}"
+          [[ -n "$FOUNDATION_TFVARS" && "$AWS_ACCOUNT_ID" =~ ^[0-9]{12}$ ]]
+          umask 077
+          input=$(mktemp)
+          plan_log=$(mktemp)
+          trap 'rm -f -- "$input" "$plan_log" review.tfplan' EXIT
+          mv "$input" "$input.tfvars"
+          input="$input.tfvars"
+          printf '%s\n' "$FOUNDATION_TFVARS" > "$input"
+          terraform validate
+          if ! terraform plan -no-color -input=false -lock-timeout=5m -var-file="$input" -out=review.tfplan > "$plan_log" 2>&1; then
+            echo "::error::Terraform plan failed. Reproduce with the plan role in an authorized private terminal."
+            exit 1
+          fi
+          terraform show -json review.tfplan | python3 ../../scripts/check_plan.py "$PROFILE" "$AWS_ACCOUNT_ID" deploy "$FOUNDATION_REGION"
+          terraform show -json review.tfplan | jq -r '.resource_changes[]? | select(.change.actions != ["no-op"]) | [.address, (.change.actions | join(","))] | @tsv' | tee -a "$GITHUB_STEP_SUMMARY"
+          plan_sha=$(sha256sum review.tfplan | cut -d ' ' -f 1)
+          echo "plan_sha=$plan_sha" >> "$GITHUB_OUTPUT"
+          printf '\nPlaintext plan SHA-256: %s\n' "$plan_sha" >> "$GITHUB_STEP_SUMMARY"
+          echo "target=$AWS_ACCOUNT_ID/$FOUNDATION_REGION/$STATE_BUCKET/$STATE_REGION/$PROFILE/$STATE_KMS_KEY_ARN" >> "$GITHUB_OUTPUT"
+          review_public_key=$(printf '%s\n' "$REVIEW_CERTIFICATE" | openssl x509 -noout -pubkey)
+          deploy_public_key=$(printf '%s\n' "$DEPLOY_CERTIFICATE" | openssl x509 -noout -pubkey)
+          [[ "$review_public_key" != "$deploy_public_key" ]]
+          openssl cms -encrypt -aes-256-gcm -binary -outform DER -in review.tfplan -out review.tfplan.cms \
+            -recip <(printf '%s\n' "$REVIEW_CERTIFICATE") -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256 \
+            -recip <(printf '%s\n' "$DEPLOY_CERTIFICATE") -keyopt rsa_padding_mode:oaep -keyopt rsa_oaep_md:sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reviewed-plan-${{ inputs.profile }}
+          path: terraform/environments/review.tfplan.cms
+          retention-days: 1
+          if-no-files-found: error
