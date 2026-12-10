@@ -2,13 +2,27 @@
 
 # AWS Secure Cloud Foundation
 
-Version 1.0.0 · Enterprise cloud infrastructure · [Español](README.es.md)
+**A repeatable foundation for governed AWS environments.**
+
+Engineering candidate 1.0.0 · AWS Architecture Series 01/07 · [Español](README.es.md)
 
 A reusable Terraform foundation for teams that need a segmented AWS network, policy-scoped delivery identities, and an audit baseline with explicit cost controls. A common Terraform root gives teams a predictable approval and deployment workflow across profiles.
 
-## Business use
+**Delivery status:** implemented Terraform and local validation. Checkov has 14 unresolved findings; live AWS deployment remains untested. [Validation and acceptance](VALIDATION.md)
 
-Startups and SaaS teams often build networking, access and audit controls separately for each new account. This creates configuration drift, delays onboarding and makes the cost of security coverage difficult to estimate. The foundation provides a repeatable baseline so platform owners can review one design, select controls for each environment and keep application delivery independent.
+[Architecture](#architecture) · [Quick start](#quick-start) · [Validation](#security-and-assurance) · [Commercial enquiries](#delivery-and-commercial-enquiries)
+
+## Business value
+
+For platform leads, SaaS engineering teams and cloud consultants establishing a repeatable AWS account baseline. The foundation gives networking, identity and audit controls one reviewable configuration before application teams add workloads.
+
+| Team need | Delivered mechanism | Practical value |
+| --- | --- | --- |
+| Repeat environment setup | Shared Terraform root and three configuration profiles | Review a common design and adapt explicit inputs per environment. |
+| Clarify security ownership | Segmented network, scoped roles and selectable regional controls | Make service ownership and security decisions visible before deployment. |
+| Control operating cost | Explicit NAT, logging, detection and retention selections | Evaluate the cost of the chosen controls with the documented assumptions. |
+
+The buyer owns the AWS account, state, keys and operating decisions. Scope is one commercial AWS account and Region per state; multi-account landing-zone orchestration and application hosting are separate work.
 
 ## Architecture
 
@@ -42,7 +56,7 @@ Each profile has separate inputs and state. All sample profiles leave NAT off. O
 1. Run `bash scripts/validate.sh` or `pwsh -File scripts/validate.ps1` from the repository root. Terraform provider initialization requires public registry access.
 2. Select a profile and copy its configuration and backend samples. Set the account, region, zones, CIDR, retention and any cost opt-ins.
 3. An authorized AWS administrator prepares state and configures the local identity or GitHub OIDC roles. [Deployment guide](docs/DEPLOYMENT.md)
-4. Run the profile's deploy entry point in a future authorized session. Review its plan before approving any change.
+4. After acceptance planning, run the profile's deploy entry point in an authorized environment. Review its plan before approving any change.
 
 [Configuration and outputs](docs/CONFIGURATION.md) · [Cost model](COST-ESTIMATION.md) · [Architecture decisions](architecture/decisions/README.md)
 
@@ -56,10 +70,24 @@ The last recorded run passed five Terraform mock tests and five plan-guard unit 
 
 The baseline is scoped to a single commercial AWS account and Region per state. Account-level security services may already be managed centrally. Profile co-location requires ownership review. Workloads, multi-account aggregation, private endpoint policies tailored to applications and end-to-end AWS integration testing remain implementation work.
 
-## Commercial use
+## Delivery and commercial enquiries
 
-The product supports a future reusable template or implementation engagement. Publication and redistribution depend on a licensing decision by the owner. [Commercial brief](docs/COMMERCIAL.md) · [License status](LICENSE)
+Use this repository to assess a cloud foundation implementation engagement. The source is an engineering candidate; production acceptance includes resolving or accepting the recorded policy findings and validating the design in the buyer's environment.
 
+| Included in the repository | To agree and validate for production |
+| --- | --- |
+| Bootstrap, environment root and reusable Terraform modules | Account ownership, IAM policies and regional service ownership |
+| Three profiles, Bash/PowerShell entry points and workflow definitions | Customer configuration, GitHub protections and controlled first deployment |
+| Editable architecture, cost model and operating runbooks | Workload integration, recovery objectives and service delivery tests |
+| Local tests, scanner findings and validation evidence | Security acceptance and remediation of outstanding findings |
+
+**Evaluation path:** review the architecture and findings → select a profile and cost assumptions → agree integration and acceptance criteria → validate an authorized deployment.
+
+[Commercial brief](docs/COMMERCIAL.md) · [Deployment guide](docs/DEPLOYMENT.md) · [License status](LICENSE)
+
+The license notice grants no commercial use or redistribution rights. Final terms require an owner-approved agreement.
+
+To scope an engagement, [contact Emanuel Gonzalez Michea](https://www.linkedin.com/in/emanuel-gonzalez-michea/) with your intended use, existing environment and acceptance requirements. Licensing, implementation, pricing and support are agreed separately; no managed service or SLA is included by this repository.
 
 ## Author and credentials
 
