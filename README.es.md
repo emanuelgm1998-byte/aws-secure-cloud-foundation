@@ -12,6 +12,18 @@ Base Terraform reutilizable para equipos que necesitan una red segmentada, ident
 
 [Arquitectura](#arquitectura) · [Inicio rápido](#inicio-rápido) · [Validación](#seguridad-y-validación) · [Consultas comerciales](#entrega-y-consultas-comerciales)
 
+## Encaje comercial
+
+**Establecer un entorno AWS revisable antes de incorporar aplicaciones.**
+
+**Cliente objetivo:** Responsables de plataforma que necesitan una base regional para su cuenta.
+
+**Entregable actual:** Segmentación de red, propiedad del estado y controles de auditoría opcionales.
+
+**Estado de compra técnica:** Terraform implementado; hallazgos de seguridad y aceptación real pendientes.
+
+[Alcance, evaluación y criterios de aceptación](COMMERCIAL-BRIEF.es.md) · [Conversar sobre tu proyecto](https://www.linkedin.com/in/emanuel-gonzalez-michea/)
+
 ## Valor para el negocio
 
 Para responsables de plataforma, equipos SaaS y consultores que necesitan una base común antes de incorporar aplicaciones.

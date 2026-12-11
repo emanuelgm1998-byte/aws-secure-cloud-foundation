@@ -12,6 +12,18 @@ A reusable Terraform foundation for teams that need a segmented AWS network, pol
 
 [Architecture](#architecture) · [Quick start](#quick-start) · [Validation](#security-and-assurance) · [Commercial enquiries](#delivery-and-commercial-enquiries)
 
+## Commercial fit
+
+**Establish a reviewable AWS environment before adding workloads.**
+
+**Best fit:** Platform leads and teams creating a regional account baseline.
+
+**Current deliverable:** Network segmentation, state ownership and optional audit controls.
+
+**Evaluation status:** Terraform implementation; open security findings and live acceptance.
+
+[Scope, evaluation and acceptance criteria](COMMERCIAL-BRIEF.md) · [Discuss your project](https://www.linkedin.com/in/emanuel-gonzalez-michea/)
+
 ## Business value
 
 For platform leads, SaaS engineering teams and cloud consultants establishing a repeatable AWS account baseline. The foundation gives networking, identity and audit controls one reviewable configuration before application teams add workloads.
