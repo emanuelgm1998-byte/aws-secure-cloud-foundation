@@ -12,18 +12,6 @@ Base Terraform reutilizable para equipos que necesitan una red segmentada, ident
 
 [Arquitectura](#arquitectura) · [Inicio rápido](#inicio-rápido) · [Validación](#seguridad-y-validación) · [Consultas comerciales](#entrega-y-consultas-comerciales)
 
-## Encaje comercial
-
-**Establecer un entorno AWS revisable antes de incorporar aplicaciones.**
-
-**Cliente objetivo:** Responsables de plataforma que necesitan una base regional para su cuenta.
-
-**Entregable actual:** Segmentación de red, propiedad del estado y controles de auditoría opcionales.
-
-**Estado de compra técnica:** Terraform implementado; hallazgos de seguridad y aceptación real pendientes.
-
-[Alcance, evaluación y criterios de aceptación](COMMERCIAL-BRIEF.es.md) · [Conversar sobre tu proyecto](https://www.linkedin.com/in/emanuel-gonzalez-michea/)
-
 ## Valor para el negocio
 
 Para responsables de plataforma, equipos SaaS y consultores que necesitan una base común antes de incorporar aplicaciones.
@@ -91,6 +79,8 @@ La integración AWS, OIDC, las aprobaciones alojadas en GitHub y la entrega real
 
 ## Entrega y consultas comerciales
 
+[Ficha comercial y piloto propuesto](COMMERCIAL-BRIEF.es.md) · [Comparar las soluciones AWS](https://github.com/emanuelgm1998-byte/emanuelgm1998-byte/blob/main/SOLUTIONS.es.md)
+
 El repositorio permite evaluar una implementación de base cloud con alcance y responsabilidades definidos.
 
 | Incluido | Por acordar y validar para producción |
@@ -106,7 +96,7 @@ El repositorio permite evaluar una implementación de base cloud con alcance y r
 
 El aviso de licencia no concede derechos de uso comercial ni redistribución. Los términos definitivos requieren un acuerdo aprobado por el propietario.
 
-Para definir un proyecto, [contacta a Emanuel Gonzalez Michea](https://www.linkedin.com/in/emanuel-gonzalez-michea/) e indica el uso previsto, tu entorno actual y los criterios de aceptación. Licencia, implementación, precio y soporte se acuerdan por separado. El repositorio no incluye un servicio gestionado ni un SLA.
+Para definir el piloto, [contacta a Emanuel Gonzalez Michea](https://www.linkedin.com/in/emanuel-gonzalez-michea/) con la cuenta y región destino, los responsables de red y seguridad, los requisitos de auditoría y un límite mensual de costo operativo. Licencia, implementación, precio y soporte se acuerdan por separado; el repositorio no incluye un servicio gestionado ni un SLA.
 
 ## Autor y credenciales
 

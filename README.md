@@ -12,18 +12,6 @@ A reusable Terraform foundation for teams that need a segmented AWS network, pol
 
 [Architecture](#architecture) · [Quick start](#quick-start) · [Validation](#security-and-assurance) · [Commercial enquiries](#delivery-and-commercial-enquiries)
 
-## Commercial fit
-
-**Establish a reviewable AWS environment before adding workloads.**
-
-**Best fit:** Platform leads and teams creating a regional account baseline.
-
-**Current deliverable:** Network segmentation, state ownership and optional audit controls.
-
-**Evaluation status:** Terraform implementation; open security findings and live acceptance.
-
-[Scope, evaluation and acceptance criteria](COMMERCIAL-BRIEF.md) · [Discuss your project](https://www.linkedin.com/in/emanuel-gonzalez-michea/)
-
 ## Business value
 
 For platform leads, SaaS engineering teams and cloud consultants establishing a repeatable AWS account baseline. The foundation gives networking, identity and audit controls one reviewable configuration before application teams add workloads.
@@ -84,6 +72,8 @@ The baseline is scoped to a single commercial AWS account and Region per state. 
 
 ## Delivery and commercial enquiries
 
+[Commercial brief and proposed pilot](COMMERCIAL-BRIEF.md) · [Compare the AWS solutions](https://github.com/emanuelgm1998-byte/emanuelgm1998-byte/blob/main/SOLUTIONS.md)
+
 Use this repository to assess a cloud foundation implementation engagement. The source is an engineering candidate; production acceptance includes resolving or accepting the recorded policy findings and validating the design in the buyer's environment.
 
 | Included in the repository | To agree and validate for production |
@@ -99,7 +89,7 @@ Use this repository to assess a cloud foundation implementation engagement. The 
 
 The license notice grants no commercial use or redistribution rights. Final terms require an owner-approved agreement.
 
-To scope an engagement, [contact Emanuel Gonzalez Michea](https://www.linkedin.com/in/emanuel-gonzalez-michea/) with your intended use, existing environment and acceptance requirements. Licensing, implementation, pricing and support are agreed separately; no managed service or SLA is included by this repository.
+To scope the pilot, [contact Emanuel Gonzalez Michea](https://www.linkedin.com/in/emanuel-gonzalez-michea/) with the target account and Region, existing network/security ownership, audit requirements and a monthly operating-cost ceiling. Licensing, implementation, pricing and support are agreed separately; this repository includes no managed service or SLA.
 
 ## Author and credentials
 

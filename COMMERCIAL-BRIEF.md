@@ -1,46 +1,37 @@
-# Secure Cloud Foundation — commercial brief
+# AWS Secure Cloud Foundation — commercial brief
 
-[Español](COMMERCIAL-BRIEF.es.md) · [Technical documentation](README.md)
+[Español](COMMERCIAL-BRIEF.es.md) · [Technical documentation](README.md) · [Compare solutions](https://github.com/emanuelgm1998-byte/emanuelgm1998-byte/blob/main/SOLUTIONS.md)
 
 ## Business decision
 
-Establish a reviewable AWS environment before adding workloads.
+**Standardize one AWS account and Region before application teams add workloads.**
 
-Best fit: Platform leads and teams creating a regional account baseline. Evaluation establishes technical fit before an implementation, license or support agreement.
+Platform leads and cloud consultants who need a reviewable network, identity and audit baseline.
 
-## Available scope
+## Proposed pilot
 
-Network segmentation, state ownership and optional audit controls.
+Select one account, one Region and one profile. Map existing security services before deciding which controls this stack should own.
 
-**Maturity:** Terraform implementation; open security findings and live acceptance. The README and validation reports identify executed checks and their limitations. Public source availability does not change the repository license.
+The buyer supplies the target account and Region, existing network/security ownership, audit requirements and a monthly operating-cost ceiling. Agree scope and deliverables before changing the buyer's environment.
 
-## Evaluation scenario
-
-The buyer supplies: account/region inventory, existing network ownership and required audit services. Select one bounded scenario and run the documented local validation. Use the evidence to identify decisions, dependencies and remaining integration work for that environment.
-
-## Engagement options to scope
-
-| Option | Outcome to define in a proposal |
+| Pilot deliverable | Content to agree |
 | --- | --- |
-| Architecture review | Constraints, technical decisions and a prioritized implementation backlog |
-| Bounded pilot | One scenario, authorized inputs and acceptance evidence |
-| Implementation and integration | Environment-specific adaptation, tests and a recovery plan |
-| Operational handover | Runbooks, ownership, training and support terms |
+| Environment configuration | Profile inputs, CIDRs, zones, state keys and explicit cost selections |
+| Ownership map | Resources created by the foundation versus services retained by the buyer |
+| Acceptance record | Local validation, findings disposition and an authorized deployment/recovery plan |
 
-These are proposal structures, not contracted packages, published prices or availability commitments.
+## Available evidence and remaining acceptance
 
-## Proposed acceptance criteria
+Implemented bootstrap/environment Terraform, reusable modules, three profiles and operating runbooks. The recorded run passed five Terraform mock tests and five plan-guard tests. Checkov recorded 14 unresolved findings. Live AWS deployment remains untested. [Review the technical record](README.md#security-and-assurance).
 
-Selected profile validates; ownership is documented; findings are resolved or explicitly accepted; deployment and recovery are verified.
+**Proposed criteria for the buyer's environment:** The selected profile validates; ownership conflicts are resolved; recorded findings are remediated or explicitly accepted by the buyer; authorized deployment confirms network, log delivery and state recovery behavior.
 
-An agreement must specify scope, environment, accountable owners, evidence and defect handling. Local results do not replace acceptance in the buyer's infrastructure.
+## Scope boundaries
 
-## Ownership and commercial boundaries
+One commercial AWS account and Region per state. Multi-account landing-zone orchestration, application hosting and workload-specific policies require separate implementation.
 
-The buyer controls accounts, data, credentials and authorizations. Identify created and existing resources, state ownership and third-party service costs before integration. This repository guarantees no savings, regulatory certification, availability or SLA.
-
-Licensing, professional services, hosting and support are separate terms. Review the repository license before commercial use or redistribution.
+The buyer controls accounts, data, credentials and authorizations. Agree operational ownership, AWS and third-party costs, recovery and defect handling. The repository's existing license governs current rights; professional services, hosting and support require separate terms. This brief sets no price or SLA and guarantees no savings or compliance outcome.
 
 ## Next step
 
-[Contact Emanuel Gonzalez Michea](https://www.linkedin.com/in/emanuel-gonzalez-michea/) with the business problem, current environment, priority scenario and success criteria. Keep secrets and customer records out of public channels.
+[Discuss the pilot](https://www.linkedin.com/in/emanuel-gonzalez-michea/) with the target account and Region, existing network/security ownership, audit requirements and a monthly operating-cost ceiling. Start by defining one scenario and the evidence needed to accept it.
