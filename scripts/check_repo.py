@@ -1,8 +1,8 @@
 """Verify Markdown targets, SVG syntax and architecture/profile documentation coverage."""
-from pathlib import Path
 import re
 import sys
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 errors = []

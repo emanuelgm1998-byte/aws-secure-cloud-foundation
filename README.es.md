@@ -2,7 +2,7 @@
 
 # AWS Secure Cloud Foundation
 
-**Una base repetible para entornos AWS con controles de gobierno.**
+**Revisa la red, los accesos y la auditoría antes de incorporar la primera aplicación.**
 
 Candidato de ingeniería 1.0.0 · AWS Architecture Series 01/07 · [English](README.md)
 
@@ -23,6 +23,16 @@ Para responsables de plataforma, equipos SaaS y consultores que necesitan una ba
 | Evaluar el costo de seguridad | Selección explícita de NAT, registros, detección y retención | Revisar costos según los controles y volúmenes elegidos. |
 
 El comprador conserva la cuenta AWS, el estado, las claves y las decisiones operativas. El alcance es una cuenta y una región comercial por estado; la orquestación de una landing zone multicuenta y las aplicaciones requieren trabajo adicional.
+
+### ¿El cambio respeta el plan autorizado?
+
+La creación de una VPC de prueba pasa el control. Un reemplazo detiene el despliegue. En modo de eliminación se rechazan planes que también creen o modifiquen recursos. Los planes aceptados muestran el recuento de acciones sin guardar el JSON.
+
+**Prueba local** · Python 3.10+ · [Código](scripts/check_plan.py) · [Pruebas](tests/unit/test_plan_guard.py)
+
+```sh
+python -m unittest discover -s tests/unit -v
+```
 
 ## Arquitectura
 

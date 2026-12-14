@@ -2,7 +2,7 @@
 
 # AWS Secure Cloud Foundation
 
-**A repeatable foundation for governed AWS environments.**
+**Review network, access and audit changes before the first workload goes live.**
 
 Engineering candidate 1.0.0 · AWS Architecture Series 01/07 · [Español](README.es.md)
 
@@ -23,6 +23,16 @@ For platform leads, SaaS engineering teams and cloud consultants establishing a 
 | Control operating cost | Explicit NAT, logging, detection and retention selections | Evaluate the cost of the chosen controls with the documented assumptions. |
 
 The buyer owns the AWS account, state, keys and operating decisions. Scope is one commercial AWS account and Region per state; multi-account landing-zone orchestration and application hosting are separate work.
+
+### Can this change proceed under the approved plan?
+
+A synthetic VPC creation passes. A replacement stops the deployment. In destroy mode, a plan that also creates or updates resources is rejected. Accepted plans print action counts without saving the plan JSON.
+
+**Run locally** · Python 3.10+ · [Implementation](scripts/check_plan.py) · [Tests](tests/unit/test_plan_guard.py)
+
+```sh
+python -m unittest discover -s tests/unit -v
+```
 
 ## Architecture
 
