@@ -22,7 +22,7 @@ El comprador aporta la cuenta y región destino, los responsables de red y segur
 
 ## Evidencia disponible y aceptación pendiente
 
-Terraform de bootstrap y entorno, módulos reutilizables, tres perfiles y guías operativas implementados. El registro incluye cinco pruebas Terraform simuladas y cinco pruebas del control de planes aprobadas. Checkov mantiene 14 hallazgos sin resolver. El despliegue AWS real no está probado. [Consultar el registro técnico](README.es.md#seguridad-y-validación).
+Terraform de bootstrap y entorno, módulos reutilizables, tres perfiles y guías operativas implementados. La validación histórica incluye cinco pruebas Terraform simuladas. Los ocho casos actuales del control de planes pasaron en Windows. Checkov mantiene 14 hallazgos sin resolver. El despliegue AWS real no está probado. [Consultar el registro técnico](README.es.md#seguridad-y-validación).
 
 **Criterios propuestos para el entorno del comprador:** El perfil seleccionado valida; los conflictos de propiedad quedan resueltos; los hallazgos se corrigen o el comprador los acepta explícitamente; el despliegue autorizado comprueba red, entrega de logs y recuperación del estado.
 
@@ -32,6 +32,6 @@ Una cuenta AWS comercial y una región por estado. La orquestación de una landi
 
 El comprador conserva el control de cuentas, datos, credenciales y autorizaciones. Deben acordarse responsables, costos AWS y de terceros, recuperación y tratamiento de defectos. La licencia vigente del repositorio determina los derechos actuales; servicios profesionales, hosting y soporte requieren términos separados. Este documento no fija precios, SLA ni garantiza ahorros o cumplimiento.
 
-## Siguiente paso
+## Solicitar revisión
 
-[Conversar sobre el piloto](https://www.linkedin.com/in/emanuel-gonzalez-michea/) con la cuenta y región destino, los responsables de red y seguridad, los requisitos de auditoría y un límite mensual de costo operativo. La primera decisión es concretar un escenario y su evidencia de aceptación.
+[Contacta a Griffin](mailto:emanuelgm1998@gmail.com) con el tipo de carga, las restricciones operativas y la evidencia deseada. Evita incluir datos privados de infraestructura.

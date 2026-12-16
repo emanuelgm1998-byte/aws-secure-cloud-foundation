@@ -12,3 +12,23 @@ crash.log
 __pycache__/
 .env
 .env.*
+
+# Local GF-01 commercial materials and identity artifacts
+/dist/
+/START-HERE.html
+/THIRD-PARTY-NOTICES.md
+/docs/GUIDE*.md
+/docs/SUPPORT*.md
+/scripts/approval.py
+/scripts/distribution.list
+/scripts/griffin.py
+/scripts/package.py
+/scripts/verify_package.py
+/tests/unit/test_approval.py
+/tests/unit/test_rc2.py
+/Owner/
+/LEGAL/
+owner.public.json
+*.receipt
+*.pfx
+*.key

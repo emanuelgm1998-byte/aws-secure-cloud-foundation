@@ -2,37 +2,22 @@
 
 # AWS Secure Cloud Foundation
 
-**Revisa la red, los accesos y la auditoría antes de incorporar la primera aplicación.**
+**Decide cómo gestionar el tráfico, los accesos y la auditoría antes de incorporar una aplicación.**
 
-Candidato de ingeniería 1.0.0 · AWS Architecture Series 01/07 · [English](README.md)
+AWS Architecture Series · 01 / 07 · [English](README.md)
 
-Base Terraform reutilizable para equipos que necesitan una red segmentada, identidades de entrega con permisos delimitados y auditoría con costos explícitos. Un mismo código permite revisar la arquitectura y adaptar la configuración de cada entorno.
+Esta referencia Terraform cubre una cuenta y región AWS por estado. El equipo de plataforma puede comparar aislamiento de red, cobertura de registros y costos recurrentes antes de elegir un perfil.
 
-**Estado de entrega:** Terraform implementado y validación local disponible. Quedan 14 hallazgos de Checkov y la verificación de un despliegue real en AWS. [Evidencia y aceptación](VALIDATION.md)
+[Arquitectura](#arquitectura) · [Revisión local](#inicio-rápido) · [Evidencia](#seguridad-y-validación) · [Alcance del piloto](COMMERCIAL-BRIEF.es.md)
 
-[Arquitectura](#arquitectura) · [Inicio rápido](#inicio-rápido) · [Validación](#seguridad-y-validación) · [Consultas comerciales](#entrega-y-consultas-comerciales)
+> **Candidato de ingeniería.** Pendientes el despliegue real y las evidencias en consola AWS. La [licencia vigente](LICENSE) no concede uso comercial ni redistribución.
 
-## Valor para el negocio
-
-Para responsables de plataforma, equipos SaaS y consultores que necesitan una base común antes de incorporar aplicaciones.
-
-| Necesidad | Mecanismo incluido | Utilidad para el equipo |
-| --- | --- | --- |
-| Repetir la preparación de entornos | Raíz Terraform compartida y tres perfiles | Revisar un diseño común y ajustar entradas por entorno. |
-| Definir la propiedad de los controles | Red segmentada, roles acotados y servicios regionales opcionales | Acordar quién administra cada servicio antes del despliegue. |
-| Evaluar el costo de seguridad | Selección explícita de NAT, registros, detección y retención | Revisar costos según los controles y volúmenes elegidos. |
-
-El comprador conserva la cuenta AWS, el estado, las claves y las decisiones operativas. El alcance es una cuenta y una región comercial por estado; la orquestación de una landing zone multicuenta y las aplicaciones requieren trabajo adicional.
-
-### ¿El cambio respeta el plan autorizado?
-
-La creación de una VPC de prueba pasa el control. Un reemplazo detiene el despliegue. En modo de eliminación se rechazan planes que también creen o modifiquen recursos. Los planes aceptados muestran el recuento de acciones sin guardar el JSON.
-
-**Prueba local** · Python 3.10+ · [Código](scripts/check_plan.py) · [Pruebas](tests/unit/test_plan_guard.py)
-
-```sh
-python -m unittest discover -s tests/unit -v
-```
+| Decisión | Qué revisar | Pregunta de aceptación |
+|---|---|---|
+| Exposición de red | [Rutas y subredes](architecture/diagrams/network.es.svg) | ¿Qué capas necesitan acceso saliente? |
+| Autorización | [Políticas de identidad](docs/IAM-POLICIES.md) | ¿Quién revisa, despliega y retira recursos? |
+| Auditoría y recuperación | [Operación](docs/OPERATIONS.md) | ¿Quién restaura el estado y verifica los registros? |
+| Presupuesto | [Supuestos de costos](COST-ESTIMATION.md) | ¿Qué controles requieren financiación recurrente? |
 
 ## Arquitectura
 
@@ -61,56 +46,33 @@ Todos los ejemplos mantienen NAT desactivado. Los perfiles comparten código y s
 
 ## Inicio rápido
 
-Desde la raíz del repositorio, con Terraform y Python disponibles:
+Revisa el [control de planes](scripts/check_plan.py) y ejecuta los casos sintéticos desde la raíz con Python 3.10 o posterior. La prueba funciona sin credenciales cloud.
 
-**PowerShell**
+~~~powershell
+python -B -m unittest discover -s tests/unit -p test_plan_guard.py -v
+~~~
 
-```powershell
-pwsh -File scripts/validate.ps1
-```
-
-**Bash**
-
-```bash
-bash scripts/validate.sh
-```
-
-La inicialización local necesita acceso al registro público de proveedores. Revisa los requisitos completos en la [guía de despliegue](docs/DEPLOYMENT.md). Después de evaluar los resultados, selecciona un perfil y ajusta cuenta, región, zonas, CIDR, retención y servicios opcionales. El despliegue requiere un entorno autorizado y revisión del plan.
+Una sustitución debe detener un despliegue rutinario. Una solicitud de eliminación debe rechazar creaciones o actualizaciones. Antes de cualquier uso real, revisa la [configuración](docs/CONFIGURATION.md) y acuerda los [controles de despliegue](docs/DEPLOYMENT.md). El repositorio incluye scripts operativos capaces de modificar infraestructura.
 
 ## Seguridad y validación
 
-Las subredes de aplicación y datos no asignan IP pública automáticamente. El diseño separa la red, el estado, las identidades y el ciclo de vida de los controles. Los planes guardados se cifran para destinatarios de revisión y despliegue independientes.
+| Alcance de la evidencia | Resultado registrado |
+|---|---|
+| [Base de código pública](VALIDATION.md) | 5 pruebas Terraform simuladas históricas. Una ejecución Windows independiente aprobó los 8 casos actuales del control de planes. Checkov registró 103 aprobaciones y [14 hallazgos](docs/SCAN-FINDINGS.md). |
+| RC.5 interna independiente, Windows x64 | 20 pruebas Python, 14 casos Terraform simulados y 21 comprobaciones criptográficas. Checkov registró 115 aprobaciones, 4 fallos y cero omisiones. |
+| Validación pendiente | Revisar cobertura regional de GuardDuty, grupos de seguridad de las cargas y registros de tráfico Starter antes de la integración correspondiente. Sin aceptación AWS real ni productiva. |
 
-El registro de validación incluye **cinco pruebas Terraform con proveedores simulados** y **cinco pruebas del control de planes** aprobadas. Checkov registró **103 comprobaciones aprobadas, 14 fallidas y ninguna omitida**. TFLint, Trivy, Gitleaks y las comprobaciones de scripts y workflows pasaron en el alcance documentado.
-
-La integración AWS, OIDC, las aprobaciones alojadas en GitHub y la entrega real de los servicios siguen pendientes. Los resultados locales no equivalen a una aceptación de producción.
-
-[Evidencia](VALIDATION.md) · [Hallazgos por regla](docs/SCAN-FINDINGS.md) · [Modelo de amenazas](docs/THREAT-MODEL.md) · [Operaciones](docs/OPERATIONS.md) · [AWS Well-Architected](docs/WELL-ARCHITECTED.md)
+La edición interna tiene herramientas propias y excepciones temporales. Sus resultados no certifican este árbol público. [Amenazas](docs/THREAT-MODEL.md) · [Operación](docs/OPERATIONS.md) · [Decisiones](architecture/decisions/README.md)
 
 ## Entrega y consultas comerciales
 
-[Ficha comercial y piloto propuesto](COMMERCIAL-BRIEF.es.md) · [Comparar las soluciones AWS](https://github.com/emanuelgm1998-byte/emanuelgm1998-byte/blob/main/SOLUTIONS.es.md)
+[Revisa el alcance del piloto](COMMERCIAL-BRIEF.es.md) para una cuenta y región. Indica el tipo de aplicación, los requisitos de auditoría y el presupuesto orientativo. Mantén en privado las credenciales, identificadores de cuenta, planes y estados.
 
-El repositorio permite evaluar una implementación de base cloud con alcance y responsabilidades definidos.
-
-| Incluido | Por acordar y validar para producción |
-| --- | --- |
-| Bootstrap, raíz de entorno y módulos Terraform | Cuenta, IAM y propiedad de servicios regionales |
-| Perfiles, scripts y workflows | Configuración del cliente y protecciones GitHub |
-| Diagramas editables, costos y guías operativas | Integración de aplicaciones y objetivos de recuperación |
-| Pruebas, evidencias y hallazgos | Resolución o aceptación de los controles pendientes |
-
-**Ruta de evaluación:** revisar arquitectura y hallazgos → seleccionar perfil y supuestos de costo → acordar integración y aceptación → validar un despliegue autorizado.
-
-[Ficha comercial](docs/COMMERCIAL.md) · [Guía de despliegue](docs/DEPLOYMENT.md) · [Estado de licencia](LICENSE)
-
-El aviso de licencia no concede derechos de uso comercial ni redistribución. Los términos definitivos requieren un acuerdo aprobado por el propietario.
-
-Para definir el piloto, [contacta a Emanuel Gonzalez Michea](https://www.linkedin.com/in/emanuel-gonzalez-michea/) con la cuenta y región destino, los responsables de red y seguridad, los requisitos de auditoría y un límite mensual de costo operativo. Licencia, implementación, precio y soporte se acuerdan por separado; el repositorio no incluye un servicio gestionado ni un SLA.
+[Consultar por una revisión de arquitectura](mailto:emanuelgm1998@gmail.com) · [Licencia vigente](LICENSE)
 
 ## Autor y credenciales
 
-**Emanuel Gonzalez Michea** · [GitHub](https://github.com/emanuelgm1998-byte) · [LinkedIn](https://www.linkedin.com/in/emanuel-gonzalez-michea/)
+**Emanuel González Michea** · [GitHub](https://github.com/emanuelgm1998-byte) · [LinkedIn](https://www.linkedin.com/in/emanuel-gonzalez-michea/)
 
 Selecciona una insignia para verificar la credencial en Credly.
 

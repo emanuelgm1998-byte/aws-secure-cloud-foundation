@@ -22,7 +22,7 @@ The buyer supplies the target account and Region, existing network/security owne
 
 ## Available evidence and remaining acceptance
 
-Implemented bootstrap/environment Terraform, reusable modules, three profiles and operating runbooks. The recorded run passed five Terraform mock tests and five plan-guard tests. Checkov recorded 14 unresolved findings. Live AWS deployment remains untested. [Review the technical record](README.md#security-and-assurance).
+Implemented bootstrap/environment Terraform, reusable modules, three profiles and operating runbooks. The historical suite passed five Terraform mock cases. All eight current plan guard tests passed on Windows. Checkov recorded 14 unresolved findings. Live AWS deployment remains untested. [Review the technical record](README.md#security-and-assurance).
 
 **Proposed criteria for the buyer's environment:** The selected profile validates; ownership conflicts are resolved; recorded findings are remediated or explicitly accepted by the buyer; authorized deployment confirms network, log delivery and state recovery behavior.
 
@@ -32,6 +32,6 @@ One commercial AWS account and Region per state. Multi-account landing-zone orch
 
 The buyer controls accounts, data, credentials and authorizations. Agree operational ownership, AWS and third-party costs, recovery and defect handling. The repository's existing license governs current rights; professional services, hosting and support require separate terms. This brief sets no price or SLA and guarantees no savings or compliance outcome.
 
-## Next step
+## Scope a review
 
-[Discuss the pilot](https://www.linkedin.com/in/emanuel-gonzalez-michea/) with the target account and Region, existing network/security ownership, audit requirements and a monthly operating-cost ceiling. Start by defining one scenario and the evidence needed to accept it.
+[Contact Griffin](mailto:emanuelgm1998@gmail.com) with the workload type, operating constraints and desired acceptance evidence. Do not include private infrastructure data.

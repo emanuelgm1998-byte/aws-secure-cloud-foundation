@@ -2,37 +2,22 @@
 
 # AWS Secure Cloud Foundation
 
-**Review network, access and audit changes before the first workload goes live.**
+**Decide how traffic, access and audit records should be managed before onboarding a workload.**
 
-Engineering candidate 1.0.0 · AWS Architecture Series 01/07 · [Español](README.es.md)
+AWS Architecture Series · 01 / 07 · [Español](README.es.md)
 
-A reusable Terraform foundation for teams that need a segmented AWS network, policy-scoped delivery identities, and an audit baseline with explicit cost controls. A common Terraform root gives teams a predictable approval and deployment workflow across profiles.
+This Terraform reference covers one AWS account and Region per state. A platform team can compare network isolation, logging coverage and recurring costs before selecting a profile.
 
-**Delivery status:** implemented Terraform and local validation. Checkov has 14 unresolved findings; live AWS deployment remains untested. [Validation and acceptance](VALIDATION.md)
+[Architecture](#architecture) · [Local review](#quick-start) · [Evidence](#security-and-assurance) · [Pilot scope](COMMERCIAL-BRIEF.md)
 
-[Architecture](#architecture) · [Quick start](#quick-start) · [Validation](#security-and-assurance) · [Commercial enquiries](#delivery-and-commercial-enquiries)
+> **Engineering candidate.** Live AWS deployment and console evidence are pending. The [current license](LICENSE) grants no commercial use or redistribution.
 
-## Business value
-
-For platform leads, SaaS engineering teams and cloud consultants establishing a repeatable AWS account baseline. The foundation gives networking, identity and audit controls one reviewable configuration before application teams add workloads.
-
-| Team need | Delivered mechanism | Practical value |
-| --- | --- | --- |
-| Repeat environment setup | Shared Terraform root and three configuration profiles | Review a common design and adapt explicit inputs per environment. |
-| Clarify security ownership | Segmented network, scoped roles and selectable regional controls | Make service ownership and security decisions visible before deployment. |
-| Control operating cost | Explicit NAT, logging, detection and retention selections | Evaluate the cost of the chosen controls with the documented assumptions. |
-
-The buyer owns the AWS account, state, keys and operating decisions. Scope is one commercial AWS account and Region per state; multi-account landing-zone orchestration and application hosting are separate work.
-
-### Can this change proceed under the approved plan?
-
-A synthetic VPC creation passes. A replacement stops the deployment. In destroy mode, a plan that also creates or updates resources is rejected. Accepted plans print action counts without saving the plan JSON.
-
-**Run locally** · Python 3.10+ · [Implementation](scripts/check_plan.py) · [Tests](tests/unit/test_plan_guard.py)
-
-```sh
-python -m unittest discover -s tests/unit -v
-```
+| Decision | Inspect | Acceptance question |
+|---|---|---|
+| Network exposure | [Routing and subnets](architecture/diagrams/network.svg) | Which tiers need outbound access? |
+| Release authority | [Identity policies](docs/IAM-POLICIES.md) | Who can review, deploy and retire resources? |
+| Audit and recovery | [Operations](docs/OPERATIONS.md) | Who can restore state and verify log delivery? |
+| Spend | [Cost assumptions](COST-ESTIMATION.md) | Which controls require a recurring budget? |
 
 ## Architecture
 
@@ -49,7 +34,7 @@ Trace application egress, audit delivery and the approved-plan handoff through t
 - Versioned TLS-only S3 remote state with native locking, and separate GitHub OIDC roles scoped to the profile and repository.
 - Offline Terraform mock tests, static scanners, manual GitHub dispatch and reviewed saved-plan deployment.
 
-The stack uses Terraform 1.17.1 for automated validation, AWS provider 6.28.0 and GitHub Actions. Bash and PowerShell entry points support authorized operators on Linux and Windows.
+The automation references Terraform 1.17.1 and AWS provider 6.28.0. Windows x64 is the initial validation target. Linux compatibility is unverified.
 
 ## Profiles
 
@@ -63,47 +48,33 @@ Each profile has separate inputs and state. All sample profiles leave NAT off. O
 
 ## Quick start
 
-1. Run `bash scripts/validate.sh` or `pwsh -File scripts/validate.ps1` from the repository root. Terraform provider initialization requires public registry access.
-2. Select a profile and copy its configuration and backend samples. Set the account, region, zones, CIDR, retention and any cost opt-ins.
-3. An authorized AWS administrator prepares state and configures the local identity or GitHub OIDC roles. [Deployment guide](docs/DEPLOYMENT.md)
-4. After acceptance planning, run the profile's deploy entry point in an authorized environment. Review its plan before approving any change.
+Review the [plan guard](scripts/check_plan.py) and run its synthetic cases from the repository root with Python 3.10+. The test needs no cloud credentials.
 
-[Configuration and outputs](docs/CONFIGURATION.md) · [Cost model](COST-ESTIMATION.md) · [Architecture decisions](architecture/decisions/README.md)
+~~~powershell
+python -B -m unittest discover -s tests/unit -p test_plan_guard.py -v
+~~~
+
+A replacement must stop a routine deployment. A destroy review must reject plans containing creations or updates. For any live use, review [configuration](docs/CONFIGURATION.md) and agree on [deployment controls](docs/DEPLOYMENT.md) first. The repository contains operational scripts capable of changing infrastructure.
 
 ## Security and assurance
 
-Application and data subnets receive no automatic public IPs. Data route tables receive no default Internet or NAT route. S3 uses server-side encryption and supports customer-managed keys. The audit CMK also covers CloudTrail, CloudWatch Logs and Config delivery when enabled. Role trust matches exact GitHub environment subjects, and saved plan artifacts are encrypted for separate reviewer and deployment recipients.
+| Evidence scope | Recorded result |
+|---|---|
+| [Public source baseline](VALIDATION.md) | 5 historical Terraform mock cases. A separate Windows run passed all 8 current plan guard tests. Checkov recorded 103 passes and [14 findings](docs/SCAN-FINDINGS.md). |
+| Separate internal RC.5, Windows x64 | 20 Python tests, 14 simulated Terraform cases and 21 cryptographic checks. Checkov recorded 115 passes, 4 failures and zero skips. |
+| Outstanding validation | Regional GuardDuty coverage, workload security group attachments and Starter flow logging require review before the relevant integration. No live AWS acceptance or production sign-off. |
 
-Follow the [threat model](docs/THREAT-MODEL.md) and [operations guide](docs/OPERATIONS.md) when preparing the account. The design maps to all six [AWS Well-Architected pillars](docs/WELL-ARCHITECTED.md). Review the [validation report](VALIDATION.md) for executed checks and release blockers.
-
-The last recorded run passed five Terraform mock tests and five plan-guard unit tests. Checkov reported 14 failed checks and zero skips. Live AWS integration and hosted deployment approval await an authorized test. [Findings by rule](docs/SCAN-FINDINGS.md)
-
-The baseline is scoped to a single commercial AWS account and Region per state. Account-level security services may already be managed centrally. Profile co-location requires ownership review. Workloads, multi-account aggregation, private endpoint policies tailored to applications and end-to-end AWS integration testing remain implementation work.
+The internal candidate has separate tooling and temporary exceptions. Its results do not certify this public tree. [Threat model](docs/THREAT-MODEL.md) · [Operations](docs/OPERATIONS.md) · [Architecture decisions](architecture/decisions/README.md)
 
 ## Delivery and commercial enquiries
 
-[Commercial brief and proposed pilot](COMMERCIAL-BRIEF.md) · [Compare the AWS solutions](https://github.com/emanuelgm1998-byte/emanuelgm1998-byte/blob/main/SOLUTIONS.md)
+[Review the proposed pilot](COMMERCIAL-BRIEF.md) for one account and Region. Include your intended workload, audit objectives and budget range. Keep credentials, account IDs, plans and state files private.
 
-Use this repository to assess a cloud foundation implementation engagement. The source is an engineering candidate; production acceptance includes resolving or accepting the recorded policy findings and validating the design in the buyer's environment.
-
-| Included in the repository | To agree and validate for production |
-| --- | --- |
-| Bootstrap, environment root and reusable Terraform modules | Account ownership, IAM policies and regional service ownership |
-| Three profiles, Bash/PowerShell entry points and workflow definitions | Customer configuration, GitHub protections and controlled first deployment |
-| Editable architecture, cost model and operating runbooks | Workload integration, recovery objectives and service delivery tests |
-| Local tests, scanner findings and validation evidence | Security acceptance and remediation of outstanding findings |
-
-**Evaluation path:** review the architecture and findings → select a profile and cost assumptions → agree integration and acceptance criteria → validate an authorized deployment.
-
-[Commercial brief](docs/COMMERCIAL.md) · [Deployment guide](docs/DEPLOYMENT.md) · [License status](LICENSE)
-
-The license notice grants no commercial use or redistribution rights. Final terms require an owner-approved agreement.
-
-To scope the pilot, [contact Emanuel Gonzalez Michea](https://www.linkedin.com/in/emanuel-gonzalez-michea/) with the target account and Region, existing network/security ownership, audit requirements and a monthly operating-cost ceiling. Licensing, implementation, pricing and support are agreed separately; this repository includes no managed service or SLA.
+[Discuss an architecture review](mailto:emanuelgm1998@gmail.com) · [License status](LICENSE)
 
 ## Author and credentials
 
-**Emanuel Gonzalez Michea** · [LinkedIn](https://www.linkedin.com/in/emanuel-gonzalez-michea/) · [GitHub](https://github.com/emanuelgm1998-byte)
+**Emanuel González Michea** · [LinkedIn](https://www.linkedin.com/in/emanuel-gonzalez-michea/) · [GitHub](https://github.com/emanuelgm1998-byte)
 
 Select a badge to verify the credential on Credly.
 
